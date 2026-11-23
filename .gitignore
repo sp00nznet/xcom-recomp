@@ -1,0 +1,37 @@
+# Your copy of the game (UFO: Enemy Unknown (c) 1994 MicroProse), and the data
+# folder the host copies it to. Never committed.
+game/
+data/
+*.exe
+*.EXE
+*.COM
+*.CAT
+*.PCK
+*.TAB
+*.DAT
+*.FLI
+*.LBM
+*.MAP
+*.RMP
+*.SCR
+*.MCD
+*.BIN
+*.PAL
+*.PAT
+*.CFG
+
+# Lifted output and analysis: derived from the game binary, never distributed
+src/recomp/gen/
+analysis/
+work/
+
+# Builds
+build/
+build-*/
+__pycache__/
+
+# Run output
+setup.log
+/*.lnk
+*.mp4
+*.bmp
