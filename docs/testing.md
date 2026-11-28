@@ -20,6 +20,7 @@ mailbox doesn't.
 | `--data DIR` | the folder the game runs in, seen as `C:\` (default `data`; made from `--game` on first run) |
 | `--args A` | the program's command tail (default `"0"` for the Geoscape, `"1"` for the tactical); given, the Geoscape does not chain |
 | `--headless` | no window |
+| `--scale MODE`, `--look natural\|vivid`, `--fullscreen`, `--windowed`, `--gdi`, `--no-pad` | the window (pcrecomp's presenter): the scaling, the color, fullscreen or not, GDI instead of Direct3D, the pad off |
 | `--seconds S` | quit after S seconds |
 | `--shot S FILE` | save the screen at S seconds (up to 16) |
 | `--keys "S:what,..."` | at S seconds: a key (`enter`, `esc`, `0`..`9`, `a`..`z`, `f1`.., `key+S` holds it), or the mouse in 320x200 pixels: `click@X;Y`, `rclick@X;Y`, `move@X;Y` |
