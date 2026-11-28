@@ -22,7 +22,7 @@ excluded by `.gitignore`.
 |---|---|---|
 | `run_lift.py`, `build.cmd`, `src/runtime/main.c`, `tools/disas.py` | our [Gabriel Knight recomp](https://github.com/sp00nznet/gk1-recomp), from Wacky Wheels and Theme Park | MIT (ours) |
 | `tools/livecheck.py` | ours, after Johnny Castaway's `hiddenrun.py` | MIT (ours) |
-| the DOS/4GW host and the LE lifter (not vendored; built from a checkout beside this one) | [pcrecomp](https://github.com/sp00nznet/pcrecomp), `xcom` branch | MIT (ours) |
+| the DOS/4GW host and the LE lifter (not vendored; built from a checkout beside this one) | [pcrecomp](https://github.com/sp00nznet/pcrecomp) | MIT (ours) |
 
 There is no third-party code in this repository. The game is lifted from
 MicroProse's own programs, not reimplemented: nothing here is taken from

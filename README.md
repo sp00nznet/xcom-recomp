@@ -8,8 +8,8 @@ Battlescape) and `INTRO.EXE`. Each is lifted to C and built into a host of its
 own. The batch file that loops them, `GO.COM`, becomes a few lines in the
 host. No emulator, no DOSBox.
 
-Built on the [pcrecomp](https://github.com/sp00nznet/pcrecomp) toolchain, on
-its `xcom` branch: its LE front end lifts the programs, and its DOS/4GW host
+Built on the [pcrecomp](https://github.com/sp00nznet/pcrecomp) toolchain
+(main, from pcrecomp#205): its LE front end lifts the programs, and its DOS/4GW host
 (`runtime/dos32`) answers DOS, DPMI, the BIOS, the VGA, the timer, the
 keyboard and the mouse. The lift driver and the host window come from the
 [Gabriel Knight recomp](https://github.com/sp00nznet/gk1-recomp).
@@ -30,8 +30,7 @@ code from it at the start of a new game, as it always did.
 
 1. Install Python 3.10+ with `pefile`, `capstone` and `Pillow`, Visual Studio
    2022 with clang-cl, CMake and Ninja.
-2. Clone [pcrecomp](https://github.com/sp00nznet/pcrecomp) beside this folder
-   and check out its `xcom` branch.
+2. Clone [pcrecomp](https://github.com/sp00nznet/pcrecomp) beside this folder.
 3. Copy the game into `game\` (so `game\UFOEXE\GEOSCAPE.EXE` exists).
 4. Lift and build:
 
