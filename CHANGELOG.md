@@ -11,6 +11,13 @@
   4:3, and an Xbox pad whose left stick is the mouse (`controller.ini`, pcrecomp#219). The
   Geoscape's window is hidden while the Battlescape's is up. `--scale`, `--look`,
   `--fullscreen`, `--windowed`, `--gdi` and `--no-pad`.
+- Sound: the game's own code drives a Sound Blaster (its effects) and the AdLib's FM chip (its
+  music); pcrecomp's `sb.c` puts one on the bus at 220h, IRQ 7, DMA 1, as SOUND.CFG names, on
+  ymfm's OPL3 (pcrecomp#220): the menu's theme, the Geoscape's music and the effects, and the
+  intro's (INTRO.EXE, now lifted too).
+  `--mute` (or `PCRECOMP_MUTE=1`) keeps the sound device closed, `--wav FILE` writes the mix,
+  and `--nosound` takes the card off the bus; a headless run has no card unless `--wav` asks.
+- The mailbox's `peek ADDR N` (guest dwords), as Syndicate's.
 
 ## v0.1.0 (2026-11-23)
 

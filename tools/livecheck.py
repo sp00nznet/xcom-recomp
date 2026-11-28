@@ -72,7 +72,7 @@ def main():
     pi = PI()
     env = dict(os.environ, DOS32_EPOCH='788918400')
     envb = ctypes.create_unicode_buffer(''.join('%s=%s\0' % kv for kv in env.items()) + '\0')
-    cmd = '"%s" --data "%s" --mailbox "%s"' % (os.path.join(ROOT, 'build', 'geoscape.exe'), a.data, mailbox)
+    cmd = '"%s" --data "%s" --mailbox "%s" --nosound' % (os.path.join(ROOT, 'build', 'geoscape.exe'), a.data, mailbox)
     log = open(a.out + '.log', 'w')
     if not k32.CreateProcessW(None, ctypes.create_unicode_buffer(cmd), None, None, False,
                               0x00000400 | 0x08000000, envb, ROOT, ctypes.byref(si), ctypes.byref(pi)):

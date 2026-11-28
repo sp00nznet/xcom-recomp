@@ -27,6 +27,8 @@ mailbox doesn't.
 | `--tkeys`, `--tshot` | the same, passed to the tactical program when the Geoscape starts it |
 | `--mailbox FILE` | read commands from FILE as they arrive (below) |
 | `--log` | log the DOS host's calls |
+| `--mute`, `--wav FILE` | no sound device (`PCRECOMP_MUTE=1` too); the mix into a WAV, with the card on the bus |
+| `--nosound` | no Sound Blaster on the bus. A headless run has none unless `--wav` asks: with the card there, start-up takes longer and the manual check asks a different page, which the scripted keys can't foresee |
 
 Environment: `DOS32_EPOCH` pins the clock; `XCOM_PACE` sets the seconds each
 keyboard poll takes (default 0.02 in the Geoscape; 0 runs the calendar flat
@@ -43,6 +45,7 @@ each line (0.4 s apart), and deletes it:
 | `shot PATH` | save the screen |
 | `pace S` | set the keyboard-poll pace |
 | `where` | print the lifted function running and code addresses on the stack |
+| `peek ADDR N` | print N guest dwords from ADDR (hex) |
 | `quit` | stop |
 
 The tactical program started by the Geoscape gets the same `--mailbox`, so

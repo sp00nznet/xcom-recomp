@@ -29,7 +29,11 @@ reimplements the game: this runs MicroProse's own code, recompiled.
   the pad, kept in `xcom.ini` for the Geoscape and the Battlescape alike.
 - **An Xbox pad**: the left stick is the mouse, A and B its buttons; `controller.ini` beside
   the exe maps the rest.
-- **A headless mode** for tests: `--headless` with scripted keys, clicks and screen grabs.
+- **Sound**: the game's own code plays its effects on a Sound Blaster and its music on the
+  AdLib's FM chip; pcrecomp's emulated card (an OPL3 on ymfm) plays them through the PC's sound
+  device. `--mute` keeps the device closed.
+- **A headless mode** for tests: `--headless` with scripted keys, clicks and screen grabs, and
+  `--wav` for what the card played.
 
 The game is shown at 4:3, as its monitors did, 320x200 with tall pixels. The Battlescape opens
 its window where the Geoscape's was, and the Geoscape's is hidden while it is up. The window is
@@ -104,6 +108,7 @@ framebuffer:
 - [docs/survey.md](docs/survey.md): the executables, the extender and memory model, the hand-off, interrupts and ports, sound
 - [docs/bringup.md](docs/bringup.md): every wall so far and its fix
 - [docs/testing.md](docs/testing.md): headless runs, the mailbox, scripted input, the live input check
+- [docs/sound.md](docs/sound.md): the effects and the music, on pcrecomp's emulated Sound Blaster
 - [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Contributors

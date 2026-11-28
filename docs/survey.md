@@ -80,10 +80,9 @@ answers all of it; the LE objects load at `0x400000`.
 Blaster at port 220h, IRQ 7, DMA 1. The drivers are built into the programs
 (no `.DRV` files); music is in `SOUND\*.CAT` for AdLib, Roland and the
 General MIDI patches (`LAPC1.PAT`), samples in `SOUND1.CAT`/`SOUND2.CAT`.
-dos32 has no sound card on the bus, so the DSP reset fails ("ResetDSP
-Failed.") and the game carries on silent. Music would need an OPL emulator
-under a permissive licence (MIT/BSD/zlib) in dos32; none is in pcrecomp yet,
-so for now the game is muted.
+With no card on the bus the DSP reset fails ("ResetDSP Failed.") and the
+game carries on silent; pcrecomp's `sb.c` now puts one there, its FM chip on
+ymfm's OPL3 (BSD). How the game drives it: [sound.md](sound.md).
 
 ## File formats
 

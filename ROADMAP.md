@@ -9,8 +9,5 @@
 - `Setup.cmd`, as in the other recomps.
 
 ## Then
-- Sound: a Sound Blaster and an OPL2 in dos32, with an emulator under a
-  permissive licence (MIT/BSD/zlib; not LGPL/GPL). Until then the game is
-  muted.
 - One window across the hand-off (today the tactical program opens its own).
 - Linux and macOS.

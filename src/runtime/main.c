@@ -16,8 +16,17 @@
  * The game runs in a data folder (default `data`), a copy of `game` made on
  * the first run, so saves and MISSDAT/ never touch your copy of the game.
  *
+ * Its sound is its own code driving a Sound Blaster (its effects) and the
+ * AdLib's FM chip (its music): pcrecomp's sb.c puts one on the bus at 220h,
+ * IRQ 7, DMA 1, as SOUND.CFG names, and the mixer plays it. --mute (or
+ * PCRECOMP_MUTE=1) opens no sound device, and --wav FILE then writes the mix.
+ * A headless run has no card unless --wav asks for the sound, and --nosound
+ * takes it off the bus in a window too: with the card there, start-up takes
+ * longer, and the manual check asks a page the scripted runs can't foresee.
+ *
  *   geoscape [--game DIR] [--data DIR] [--args A] [--headless] [--seconds S]
  *            [--shot S FILE]... [--keys "S:key,..."] [--tkeys ..] [--tshot S FILE] [--log]
+ *            [--mute] [--wav FILE] [--nosound]
  *            [--scale MODE] [--look natural|vivid] [--fullscreen] [--windowed] [--gdi] [--no-pad]
  *
  * --keys presses a key at S seconds of guest time: enter space esc up down
@@ -32,6 +41,8 @@
 #include <string.h>
 
 #include "dos32.h"
+#include "audio.h"
+#include "sb.h"
 #include "present/present.h"
 
 extern const uint32_t recomp_image_base, recomp_image_size, recomp_image_stack, recomp_entry_va;
@@ -103,7 +114,8 @@ static double now_s(void) {
 
 /* --mailbox FILE: lines dropped into FILE while the game runs are done at
  * once, 0.4 s apart: a key or mouse action as in --keys, `shot PATH`,
- * `pace S` (seconds per keyboard poll, see dos32_kbhit_idle), `where`
+ * `pace S` (seconds per keyboard poll, see dos32_kbhit_idle), `peek ADDR N`
+ * (N guest dwords from ADDR, hex), `where`
  * (the lifted function running and the code addresses on the guest stack)
  * or `quit`. The file is deleted when read. Drives a headless run step by step. */
 static char mailbox[MAX_PATH];
@@ -117,6 +129,13 @@ static void read_mailbox(double t) {
         if (!strncmp(line, "shot ", 5)) write_bmp(line + 5);
         else if (!strcmp(line, "quit")) dos32_quit = 1;
         else if (!strncmp(line, "pace ", 5)) dos32_kbhit_idle = atof(line + 5);
+        else if (!strncmp(line, "peek ", 5)) {   /* peek ADDR N: N guest dwords (Syndicate's) */
+            unsigned a = 0, n = 1;
+            sscanf(line + 5, "%x %u", &a, &n);
+            printf("[peek] %08X:", a);
+            for (unsigned k = 0; k < n && k < 256; k++) printf(" %08X", *(uint32_t*)dos32_mem(a + 4 * k));
+            printf("\n");
+        }
         else if (!strcmp(line, "where")) {   /* the lifted function running, and code addresses on the stack */
             extern uint32_t g_cur_func, g_esp;
             printf("[where] in 0x%08X, esp 0x%08X:", g_cur_func, g_esp);
@@ -201,6 +220,8 @@ static int xcom_frame(present_frame* f) {
  * with the mouse, so the left stick is the pointer and A and B its buttons. */
 #define PAD_KEYS "; X-COM's Xbox controller (pcrecomp's mapper)\r\npointer = left_stick\r\na = MOUSE1\r\nb = MOUSE2\r\n"
 
+static void xcom_mute(int on) { audio_master(on ? 0 : 127); }
+
 present_hooks present_title = {
     .name = "X-COM: UFO Defense",     /* main() names the Battlescape's */
     .ini = "xcom.ini",
@@ -208,6 +229,7 @@ present_hooks present_title = {
     .frame = xcom_frame,
     .key = dos32_key,
     .mouse = dos32_mouse,
+    .mute = xcom_mute,
 };
 
 static const char* prog_args = NULL;
@@ -232,7 +254,7 @@ static int run_tactical(void) {
     for (int i = 1; i < chain_argc; i++) {
         const char* a = chain_argv[i];
         size_t n = strlen(cmd);
-        if (!strcmp(a, "--args") || !strcmp(a, "--keys")) { i++; continue; }
+        if (!strcmp(a, "--args") || !strcmp(a, "--keys") || !strcmp(a, "--wav")) { i++; continue; }
         if (!strcmp(a, "--shot")) { i += 2; continue; }
         if (!strcmp(a, "--tkeys") && i + 1 < chain_argc) { snprintf(cmd + n, sizeof cmd - n, " --keys \"%s\"", chain_argv[++i]); continue; }
         if (!strcmp(a, "--tshot") && i + 2 < chain_argc) {
@@ -294,6 +316,8 @@ static void copy_tree(const char* from, const char* to) {
 int main(int argc, char** argv) {
     const char* game = "game";
     const char* data = "data";
+    const char* wav = NULL;
+    int mute = getenv("PCRECOMP_MUTE") && atoi(getenv("PCRECOMP_MUTE")), nosound = 0;
     chain_argc = argc;
     chain_argv = argv;
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -303,6 +327,9 @@ int main(int argc, char** argv) {
         if (!strcmp(argv[i], "--headless")) headless = 1;
         else if (present_arg(argc, argv, &i)) {}   /* --scale, --fullscreen, --gdi... */
         else if (!strcmp(argv[i], "--log")) cfg.log = 1;
+        else if (!strcmp(argv[i], "--mute")) mute = 1;
+        else if (!strcmp(argv[i], "--nosound")) nosound = 1;
+        else if (!strcmp(argv[i], "--wav") && i + 1 < argc) wav = argv[++i];
         else if (!strcmp(argv[i], "--game") && i + 1 < argc) game = argv[++i];
         else if (!strcmp(argv[i], "--data") && i + 1 < argc) data = argv[++i];
         else if (!strcmp(argv[i], "--args") && i + 1 < argc) prog_args = argv[++i];
@@ -316,7 +343,7 @@ int main(int argc, char** argv) {
         else if (!strcmp(argv[i], "--tshot") && i + 2 < argc) i += 2;
         else {
             printf("usage: %s [--game DIR] [--data DIR] [--args A] [--headless] [--seconds S] [--shot S FILE]\n"
-                   "       [--keys \"S:key,...\"] [--tkeys \"S:key,...\"] [--tshot S FILE] [--log]\n"
+                   "       [--keys \"S:key,...\"] [--tkeys \"S:key,...\"] [--tshot S FILE] [--log] [--mute] [--wav FILE] [--nosound]\n"
                    "       [--scale MODE] [--look natural|vivid] [--fullscreen] [--windowed] [--gdi] [--no-pad]\n", XCOM_PROG);
             return 1;
         }
@@ -347,6 +374,10 @@ int main(int argc, char** argv) {
      * overrides it (seconds per poll). */
     dos32_kbhit_idle = getenv("XCOM_PACE") ? atof(getenv("XCOM_PACE")) : !strcmp(XCOM_PROG, "geoscape") ? 0.02 : 0;
     printf("X-COM recomp (%s): %s as C:\\\n", XCOM_PROG, root);
+
+    audio_init(headless || mute);        /* a sound device unless headless or muted */
+    audio_pump(wav);                     /* without one, the mix at the clock's pace (and --wav) */
+    if (!nosound && (!headless || wav)) sb_init(0x220, 7, 1);   /* SOUND.CFG's card */
 
     HANDLE t = CreateThread(NULL, 256u << 20, game_thread, NULL, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
     if (headless) { WaitForSingleObject(t, INFINITE); return (int)exit_code; }
