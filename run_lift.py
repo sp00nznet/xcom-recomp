@@ -41,12 +41,14 @@ from recover import recover_functions                       # noqa: E402
 # VGA window, as in Theme Park.
 LOAD_BASE = 0x400000
 
-# The programs this lift knows: UFO: Enemy Unknown v1 (DOS, 1994). Each is a
-# Watcom DOS/4GW LE with a plain stub (the extender is DOS4GW.EXE beside them).
+# The programs this lift knows: X-COM: UFO Defense as sold on Steam (2K Games'
+# re-release, the DOS game in its XCOM folder, run there under DOSBox). Each is
+# a Watcom DOS/4GW LE with a plain stub (the extender is DOS4GW.EXE beside them).
+# It asks no manual code: the re-release's start-up no longer calls the check.
 PROGS = {
-    'intro':    ('INTRO.EXE',            '7c7088eb70f96d5d5082639d15fd63f175ed5bf3'),
-    'geoscape': ('UFOEXE/GEOSCAPE.EXE',  '080d15211d5f61b9efa0a430f234e632637e2fb8'),
-    'tactical': ('UFO2EXE/TACTICAL.EXE', '8506828c60df8e64c58627a413421d1579df25db'),
+    'intro':    ('INTRO.EXE',            '927f0896dc91eea3b948ad60ed71870843ce5ad0'),
+    'geoscape': ('UFOEXE/GEOSCAPE.EXE',  '832d78f3c9a9c50960f10473592ae2c48dc7b6a7'),
+    'tactical': ('UFO2EXE/TACTICAL.EXE', 'bb6a845cc577213ed8ad57e4e4b576222d218f45'),
 }
 
 
@@ -89,30 +91,6 @@ def bound_le(data):
     sys.exit('run_lift: no LE program in %d bytes' % len(data))
 
 
-# This GEOSCAPE.EXE (the archive's, SHA-1 above) came with its manual check
-# defeated: the two branches after the code comparison are NOPs, so any
-# answer passes. The recomp runs the check as MicroProse shipped it: both
-# branches go back to the retry at 0x405C4D (flag 0x45635C left set).
-UNCRACK = 0x405C3D, bytes.fromhex('9090 83FE08 9090'), bytes.fromhex('740E 83FE08 7509')
-
-
-def uncrack(img, lo):
-    at, cracked, shipped = UNCRACK
-    if bytes(img[at - lo:at - lo + 7]) == cracked:
-        img[at - lo:at - lo + 7] = shipped
-        print('[*] manual check restored at 0x%X' % at)
-
-
-def manual_code(page, game=os.path.join(_HERE, 'game')):
-    """The code the manual prints on `page`, read from your GEOSCAPE.EXE (its
-    table of 50; page = 13 + 2*i asks entry i). For scripted test runs, which
-    pin the page with DOS32_EPOCH; a player reads it from the manual.
-    py -3 run_lift.py --code 37"""
-    d = open(os.path.join(game, PROGS['geoscape'][0]), 'rb').read()
-    at = d.index(bytes(4) + b'3994') + 4          # entry 0 is the example shown on screen
-    return d[at + 12 * ((page - 13) // 2):][:8].decode()
-
-
 def write_image(path, img, base, entry, stack, mods=()):
     with open(path, 'w', newline='\n') as f:
         f.write('/* X-COM recomp - AUTO-GENERATED from the game: never distribute */\n'
@@ -136,9 +114,6 @@ def write_image(path, img, base, entry, stack, mods=()):
 
 
 def main():
-    if sys.argv[1:2] == ['--code']:
-        print(manual_code(int(sys.argv[2])))
-        return
     ap = argparse.ArgumentParser()
     ap.add_argument('prog', choices=sorted(PROGS))
     ap.add_argument('--game', default=os.path.join(_HERE, 'game'))
@@ -157,8 +132,6 @@ def main():
     le = LEImage(bound_le(data))
     img, lo, objs, relocs = le.build(LOAD_BASE)
     entry, stack = le.entry(objs), le.stack(objs)
-    if args.prog == 'geoscape':
-        uncrack(img, lo)
     code_obj = next(o for o in objs if o['flags'] & 0x4)
     cs, ce = code_obj['addr'], code_obj['addr'] + code_obj['vsize']
     code = bytes(img[cs - lo:ce - lo])

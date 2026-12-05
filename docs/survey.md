@@ -1,7 +1,9 @@
 # Survey: the programs and how they hand off
 
-The copy surveyed is UFO: Enemy Unknown v1 (DOS, 1994; `README.TXT` says
-"UFO: ENEMY UNKNOWN V1"), English, French and German in one install. The
+The copy recompiled is X-COM: UFO Defense as Steam sells it (2K Games'
+re-release, app 7760): the DOS game in `XCom UFO Defense\XCOM`, which Steam
+starts in DOSBox through `UFOCD.BAT`. English, French and German in one
+install. The
 executables were read as files and lifted; none were run, in DOSBox or
 anywhere else.
 
@@ -11,7 +13,7 @@ anywhere else.
 |---|---|---|
 | `GO.COM` | the game loop: a batch file compiled with BAT2EXEC 1.5 | DOS .COM |
 | `INTRO.EXE` | the intro film (`UFOINTRO\UFOINT.FLI`) | Watcom C/C++ 32, LE, DOS/4GW stub |
-| `UFOEXE\GEOSCAPE.EXE` | language screen, manual check, menus, the globe, bases, research, craft, saves | Watcom C/C++ 32, LE, DOS/4GW stub |
+| `UFOEXE\GEOSCAPE.EXE` | language screen, menus, the globe, bases, research, craft, saves | Watcom C/C++ 32, LE, DOS/4GW stub |
 | `UFO2EXE\TACTICAL.EXE` | the Battlescape: map building, equip screen, turns, units, the AI | Watcom C/C++ 32, LE, DOS/4GW stub |
 | `RUNEXE\RUN.EXE` | a Watcom runner that reads `missdat/code.dat`; `GO.COM` does not use it | Watcom C/C++ 32, LE |
 | `DOS4GW.EXE` | Rational Systems' DOS/4GW 1.9x extender, loaded by each program's stub | — |
@@ -40,9 +42,9 @@ UFOEXE\geoscape "1"
 
 What the programs do, read from the lifted code and checked in runs:
 
-- `GEOSCAPE.EXE "0"` is a fresh start: the language screen and the manual
-  check (the flag at `0x45635C` is set from the argument). `"1"` comes back
-  from a battle.
+- `GEOSCAPE.EXE "0"` is a fresh start, with the language screen; `"1"` comes
+  back from a battle. The manual check's code is still in the program, but
+  this release's start-up never calls it.
 - Quit to DOS exits with **0**. When a craft lands and the player begins a
   mission, the Geoscape writes `MISSDAT\` (`mission.dat`, `geodata.dat`,
   `uniref.dat`, `unipos.dat`, `obposref.dat` and the campaign state) and exits
@@ -76,13 +78,12 @@ answers all of it; the LE objects load at `0x400000`.
 
 ## Sound
 
-`SOUND.CFG` (10 bytes, written by `SETUP.EXE`) as shipped selects a Sound
-Blaster at port 220h, IRQ 7, DMA 1. The drivers are built into the programs
-(no `.DRV` files); music is in `SOUND\*.CAT` for AdLib, Roland and the
-General MIDI patches (`LAPC1.PAT`), samples in `SOUND1.CAT`/`SOUND2.CAT`.
-With no card on the bus the DSP reset fails ("ResetDSP Failed.") and the
-game carries on silent; pcrecomp's `sb.c` now puts one there, its FM chip on
-ymfm's OPL3 (BSD). How the game drives it: [sound.md](sound.md).
+`SOUND.CFG` (18 bytes, written by `SETUP.EXE`) as shipped selects a Sound
+Blaster at port 220h, IRQ 7, DMA 1. `GO.BAT` runs `SOUND\SNDSTART.EXE` first,
+which loads DIGPAK (`SOUNDRV.COM`, the effects) and MIDPAK (`MUSIC.COM`, the
+music, with an AdLib driver from `DRIVERS.CAT`) as resident drivers; the
+programs call them through `int 66h`. dos32 doesn't answer `int 66h` yet, so
+the recompiled game is silent ([sound.md](sound.md)).
 
 ## File formats
 

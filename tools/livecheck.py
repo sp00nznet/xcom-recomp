@@ -9,8 +9,7 @@ and WM_KEYDOWN through the window procedure, not the --keys script.
 
     py -3 tools/livecheck.py [--data work/live] [--out work/live]
 
-Clicks English, types the manual code for page 37 (DOS32_EPOCH pinned, see
-tools/keys.sh), and passes if the main menu comes up. Writes <out>_lang.png
+Clicks English and passes if the main menu comes up. Writes <out>_lang.png
 and <out>_menu.png. The process is killed by its PID at the end.
 """
 import argparse, ctypes, ctypes.wintypes as W, os, shutil, subprocess, sys, time, uuid
@@ -70,7 +69,7 @@ def main():
         sys.exit('livecheck: CreateDesktop failed')
     si = STARTUPINFO(); si.cb = ctypes.sizeof(si); si.lpDesktop = desk_name
     pi = PI()
-    env = dict(os.environ, DOS32_EPOCH='788918400')
+    env = dict(os.environ)
     envb = ctypes.create_unicode_buffer(''.join('%s=%s\0' % kv for kv in env.items()) + '\0')
     cmd = '"%s" --data "%s" --mailbox "%s" --nosound' % (os.path.join(ROOT, 'build', 'geoscape.exe'), a.data, mailbox)
     log = open(a.out + '.log', 'w')
@@ -109,12 +108,6 @@ def main():
         time.sleep(30)                                     # to the language screen
         shot(mailbox, os.path.abspath(a.out + '_lang.bmp')).resize((640, 400)).save(a.out + '_lang.png')
         click(160, 100)                                    # ENGLISH
-        time.sleep(10)
-        sys.path.insert(0, ROOT)
-        import run_lift
-        for c in run_lift.manual_code(37):                 # the manual's code for page 37, from your copy
-            key(ord(c))
-        key(0x0D)
         time.sleep(15)
         im = shot(mailbox, os.path.abspath(a.out + '_menu.bmp'))
         im.resize((640, 400)).save(a.out + '_menu.png')

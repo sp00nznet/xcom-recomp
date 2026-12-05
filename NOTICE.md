@@ -9,12 +9,12 @@ Take-Two Interactive), developed by Mythos Games, and is not ours to license.
 Its programs, data, music and films are not in this repository and are
 excluded by `.gitignore`.
 
-- You need your own copy of the game, and its manual, to use any of this.
+- You need your own copy of the game to use any of this.
 - Lifted code is a derivative work of the binary it came from. Anything the
   pipeline writes into `work/`, `analysis/`, `data/` or `src/recomp/gen/`
   carries whatever license the original carries, not this one.
-- No crack is used. The copy this was developed against had its manual check
-  defeated; `run_lift.py` restores the original check (docs/bringup.md).
+- No crack is used. The lift takes the Steam release's programs as they are,
+  pinned by SHA-1 and unchanged (docs/bringup.md).
 
 ## Where the code comes from
 

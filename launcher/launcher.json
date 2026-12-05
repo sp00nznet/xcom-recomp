@@ -3,11 +3,12 @@
   "repo": "sp00nznet/xcom-recomp",
   "accent": "#3c6ec8",
   "note": {
-    "default": "The build takes about 10 minutes and 1 GB. Python (with pefile and capstone) and the Visual Studio Build Tools with clang-cl (about 4 GB, 15 to 30 minutes more) are installed if they are missing. Choose the folder holding UFOEXE and UFO2EXE: UFO: Enemy Unknown v1 for DOS, the release this was built from (run_lift.py checks its SHA-1s). A new game asks for a code from the manual. Early: the Geoscape and a first Battlescape mission play, with sound."
+    "default": "The build takes about 10 minutes and 1 GB. Python (with pefile and capstone) and the Visual Studio Build Tools with clang-cl (about 4 GB, 15 to 30 minutes more) are installed if they are missing. It builds from X-COM: UFO Defense as sold on Steam (2K Games' re-release; GOG's should be the same files, untested): the DOS game in its XCOM folder. Early: the Geoscape and a first Battlescape mission play, without sound so far."
   },
   "game": {
-    "name": "UFO: Enemy Unknown / X-COM: UFO Defense (DOS)",
-    "files": ["UFOEXE/GEOSCAPE.EXE", "UFO2EXE/TACTICAL.EXE"]
+    "name": "X-COM: UFO Defense (Steam)",
+    "steam": "XCom UFO Defense",
+    "files": ["XCOM/UFOEXE/GEOSCAPE.EXE|UFOEXE/GEOSCAPE.EXE", "XCOM/UFO2EXE/TACTICAL.EXE|UFO2EXE/TACTICAL.EXE"]
   },
   "sources": [{ "repo": "sp00nznet/pcrecomp", "ref": "main", "dir": "pcrecomp" }],
   "setup": {

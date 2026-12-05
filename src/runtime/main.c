@@ -22,7 +22,7 @@
  * PCRECOMP_MUTE=1) opens no sound device, and --wav FILE then writes the mix.
  * A headless run has no card unless --wav asks for the sound, and --nosound
  * takes it off the bus in a window too: with the card there, start-up takes
- * longer, and the manual check asks a page the scripted runs can't foresee.
+ * longer.
  *
  *   geoscape [--game DIR] [--data DIR] [--args A] [--headless] [--seconds S]
  *            [--shot S FILE]... [--keys "S:key,..."] [--tkeys ..] [--tshot S FILE] [--log]

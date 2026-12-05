@@ -29,9 +29,9 @@ reimplements the game: this runs MicroProse's own code, recompiled.
   the pad, kept in `xcom.ini` for the Geoscape and the Battlescape alike.
 - **An Xbox pad**: the left stick is the mouse, A and B its buttons; `controller.ini` beside
   the exe maps the rest.
-- **Sound**: the game's own code plays its effects on a Sound Blaster and its music on the
-  AdLib's FM chip; pcrecomp's emulated card (an OPL3 on ymfm) plays them through the PC's sound
-  device. `--mute` keeps the device closed.
+- **Sound**: not yet. The Steam release plays its effects and music through DIGPAK and MIDPAK,
+  sound drivers that stay resident in DOS (`int 66h`), and the host doesn't answer them yet, so
+  the game runs silent.
 - **A headless mode** for tests: `--headless` with scripted keys, clicks and screen grabs, and
   `--wav` for what the card played.
 
@@ -41,19 +41,21 @@ pcrecomp's `runtime/present`, shared with the other recompiled DOS games.
 
 ## Getting Started
 
-You need **your own copy** of the DOS game (UFO: Enemy Unknown v1, the
-release with `UFOEXE\GEOSCAPE.EXE` and `UFO2EXE\TACTICAL.EXE`). Nothing from
+You need **your own copy** of *X-COM: UFO Defense* from Steam (2K Games'
+re-release: the DOS game in its `XCOM` folder, which Steam runs in DOSBox).
+GOG sells the same re-release; its files should match, but only Steam's have
+been tried. Nothing from
 the game is in this repository or downloaded for you; everything is built on
-your machine from your copy. You also need the game's manual: it asks for a
-code from it at the start of a new game, as it always did.
+your machine from your copy. It asks no code from the manual: the re-release
+took the check out.
 
 ### The installer
 
 1. Download `XCOM-Recomp-Installer-windows-x64.exe` from the
    [latest release](https://github.com/sp00nznet/xcom-recomp/releases). It isn't
    signed: if Windows SmartScreen asks, click **More info**, **Run anyway**.
-2. Choose the folder holding your copy's `UFOEXE\` and `UFO2EXE\` folders, then
-   **Build**. It downloads this repository and pcrecomp, installs Python, Git
+2. It finds X-COM in your Steam libraries (or choose its folder,
+   `steamapps\common\XCom UFO Defense`), then **Build**. It downloads this repository and pcrecomp, installs Python, Git
    and the Visual Studio Build Tools if they are missing, and runs the setup
    script below with a progress bar.
 3. Click **Play**.
@@ -72,8 +74,9 @@ this repository's `launcher/launcher.json`; nothing of the game is in it.
 The script checks for Python 3.10+ (with `pefile` and `capstone`), Git, the
 pcrecomp toolkit (cloned beside this folder) and Visual Studio 2022 with
 clang-cl, and asks before installing any of them (`-Yes` answers yes to every
-install). It asks where your copy is (`Setup.cmd -GameDir D:\UFO` skips the
-question), copies it into `game\`, lifts `GEOSCAPE.EXE` and `TACTICAL.EXE`
+install). It finds the game in your Steam libraries, or asks where it is
+(`Setup.cmd -GameDir "D:\Steam\steamapps\common\XCom UFO Defense"` skips the
+question), copies its `XCOM` folder into `game\`, lifts `GEOSCAPE.EXE` and `TACTICAL.EXE`
 and builds them as below. A rerun skips finished steps; if it stops, it says
 why in one sentence and the details are in `setup.log`.
 
@@ -82,7 +85,8 @@ why in one sentence and the details are in `setup.log`.
 1. Install Python 3.10+ with `pefile`, `capstone` and `Pillow`, Visual Studio
    2022 with clang-cl, CMake and Ninja.
 2. Clone [pcrecomp](https://github.com/sp00nznet/pcrecomp) beside this folder.
-3. Copy the game into `game\` (so `game\UFOEXE\GEOSCAPE.EXE` exists).
+3. Copy Steam's `XCom UFO Defense\XCOM` folder to `game\` (so
+   `game\UFOEXE\GEOSCAPE.EXE` exists).
 4. Lift and build:
 
    ```
@@ -97,22 +101,22 @@ why in one sentence and the details are in `setup.log`.
 ## Status
 
 **v0.1.0, early alpha: a new game to the Geoscape, and a Battlescape mission
-in which soldiers move.** Both main programs lift with 0 errors.
+in which soldiers move; no sound yet.** Both main programs lift with 0 errors.
 
 | Stage | State |
 |---|---|
-| Version recompiled | UFO: Enemy Unknown v1 (SHA-1s pinned in `run_lift.py`) |
-| Lift: `GEOSCAPE.EXE` | 2,038 functions, 0 errors |
-| Lift: `TACTICAL.EXE` | 1,807 functions, 0 errors |
+| Version recompiled | X-COM: UFO Defense, the Steam release (SHA-1s pinned in `run_lift.py`) |
+| Lift: `GEOSCAPE.EXE` | 1,878 functions, 0 errors |
+| Lift: `TACTICAL.EXE` | 1,647 functions, 0 errors |
 | Lift: `INTRO.EXE` | `run_lift.py intro` builds `build\intro.exe`; the Geoscape doesn't run it first yet |
-| Language screen, manual check, main menu | ✅ |
+| Language screen, main menu | ✅ (the Steam release asks no manual code) |
 | New game: difficulty, base placement and naming | ✅ |
 | Geoscape: the globe, day and night, time at every speed, UFO detection, craft launches, saving and loading | ✅ |
 | Hand-off: the Geoscape writes `MISSDAT\`, exits 2, the host runs the tactical program | ✅ |
 | Battlescape: the equip screen, the turn screen, the map, selecting and moving soldiers | ✅ |
 | Back to the Geoscape after a mission | untested |
 | Live mouse and keyboard in the window | ✅ (`tools/livecheck.py`) |
-| Sound and music | ✅ the game's own Sound Blaster effects and AdLib music, on pcrecomp's emulated card (ymfm's OPL3) |
+| Sound and music | not yet: the Steam release's DIGPAK (effects) and MIDPAK (music) drivers, `int 66h`, aren't answered, and the game runs silent |
 | Linux, macOS | not yet |
 
 [docs/bringup.md](docs/bringup.md) is the log of each wall and its fix,
@@ -126,7 +130,7 @@ framebuffer:
 
 | | |
 |---|---|
-| ![The manual check](docs/screenshots/manual-check.png) | ![The main menu](docs/screenshots/main-menu.png) |
+| ![The language screen](docs/screenshots/language.png) | ![The main menu](docs/screenshots/main-menu.png) |
 | ![Placing the first base](docs/screenshots/base-site.png) | ![A UFO detected](docs/screenshots/ufo-detected.png) |
 | ![The Skyranger lands](docs/screenshots/begin-mission.png) | ![The briefing](docs/screenshots/briefing.png) |
 | ![Equipping a soldier](docs/screenshots/equip.png) | ![The Battlescape](docs/screenshots/battlescape.png) |
@@ -136,7 +140,7 @@ framebuffer:
 - [docs/survey.md](docs/survey.md): the executables, the extender and memory model, the hand-off, interrupts and ports, sound
 - [docs/bringup.md](docs/bringup.md): every wall so far and its fix
 - [docs/testing.md](docs/testing.md): headless runs, the mailbox, scripted input, the live input check
-- [docs/sound.md](docs/sound.md): the effects and the music, on pcrecomp's emulated Sound Blaster
+- [docs/sound.md](docs/sound.md): how the game drives its sound, and what the host still lacks
 - [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Contributors

@@ -1,16 +1,15 @@
 # Testing: headless runs, the mailbox and scripted input
 
 Runs are headless (no window) and muted; screenshots are the game's own
-framebuffer. Pin the clock so the manual check asks for the same page:
+framebuffer.
 
 ```
-set DOS32_EPOCH=788918400
-rem the manual check (page 37) and the main menu, scripted by time
+rem the language screen and the main menu, scripted by time
 build\geoscape.exe --headless --seconds 60 --keys "<keys>" --shot 55 menu.bmp
 ```
 
-`sh tools/keys.sh` prints the `--keys` from launch to the main menu (English,
-the code for page 37, Enter); `sh tools/newgame.sh` goes on to a base on the
+`sh tools/keys.sh` prints the `--keys` from launch to the main menu
+(English); `sh tools/newgame.sh` goes on to a base on the
 Geoscape. Timed keys are real seconds and can drift on a loaded machine; the
 mailbox doesn't.
 
@@ -28,9 +27,9 @@ mailbox doesn't.
 | `--mailbox FILE` | read commands from FILE as they arrive (below) |
 | `--log` | log the DOS host's calls |
 | `--mute`, `--wav FILE` | no sound device (`PCRECOMP_MUTE=1` too); the mix into a WAV, with the card on the bus |
-| `--nosound` | no Sound Blaster on the bus. A headless run has none unless `--wav` asks: with the card there, start-up takes longer and the manual check asks a different page, which the scripted keys can't foresee |
+| `--nosound` | no Sound Blaster on the bus. A headless run has none unless `--wav` asks: with the card there, start-up takes longer |
 
-Environment: `DOS32_EPOCH` pins the clock; `XCOM_PACE` sets the seconds each
+Environment: `DOS32_EPOCH` pins the clock (unix seconds); `XCOM_PACE` sets the seconds each
 keyboard poll takes (default 0.02 in the Geoscape; 0 runs the calendar flat
 out).
 

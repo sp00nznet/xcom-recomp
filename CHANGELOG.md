@@ -4,8 +4,17 @@
 
 ## [0.1.0] - 2026-12-04
 
+- Built from X-COM: UFO Defense as sold on Steam (2K Games' re-release, its `XCOM` folder):
+  `run_lift.py` pins its `GEOSCAPE.EXE`, `TACTICAL.EXE` and `INTRO.EXE`, which lift with 0
+  errors (1,878 and 1,647 functions), and takes them as they are. The re-release asks no
+  manual code (its start-up never calls the check), so neither does the recompiled game, and
+  `run_lift.py --code` is gone.
+  Its sound goes through DIGPAK and MIDPAK, resident drivers on `int 66h` that the host doesn't
+  answer yet, so this build is silent; the Sound Blaster and OPL3 below are what they would play on.
+  The setup finds the game in your Steam libraries; `launcher.json` names its Steam folder.
+
 - `Setup.cmd` / `tools/setup.ps1`: checks and installs the tools (Python with pefile and
-  capstone, Git, pcrecomp, Visual Studio 2022 with clang-cl), copies your X-COM into `game\`,
+  capstone, Git, pcrecomp, Visual Studio 2022 with clang-cl), copies Steam's X-COM into `game\`,
   lifts `GEOSCAPE.EXE` and `TACTICAL.EXE`, builds them and leaves an `X-COM` shortcut.
   `setup.sh` (Windows only for now), `launcher/launcher.json` and the installer workflow (an
   installer on every push to `main`, a release file on a `v*` tag).
@@ -28,8 +37,7 @@
 - The mailbox's `peek ADDR N` (guest dwords), as Syndicate's.
 
 - `GEOSCAPE.EXE` and `TACTICAL.EXE` lifted, 0 errors, each in a host of its own.
-- The language screen, the manual check (restored where the copy had it
-  defeated), the main menu, a new game, the Geoscape with a base, time,
+- The language screen, the main menu, a new game, the Geoscape with a base, time,
   UFOs, craft, saving and loading.
 - The `GO.COM` loop in the host: a mission hands off to the Battlescape, which
   loads the map and moves soldiers.

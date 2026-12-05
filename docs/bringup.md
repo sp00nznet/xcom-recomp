@@ -9,23 +9,16 @@ screenshots come from the game's own framebuffer.
 2,030 functions, 0 errors. The first headless run reached the English /
 Deutsche / Francais screen with nothing else changed.
 
-## 2. The manual check, and a copy that came cracked
+## 2. No manual check
 
-The game asks for an eight-digit code from page N of the manual. The page is
-`13 + 2*(rand(48)+1)`, and the code is entry `(page-13)/2` of a table of 50 in
-the program (entry 0 is the example on screen, page 13). The check is at
-`0x405AC0`.
+MicroProse's 1994 release asked for a code from the manual after the language
+screen. The Steam release (2K Games' re-release) still carries the check's
+code, at `0x406550`, but its start-up calls the language screen and then goes
+straight to the menu (`0x403BED`-`0x403C00`): nothing calls the check. The lift
+takes the program as it is, so the recompiled game asks no code either.
 
-In the copy surveyed, the two branches after the comparison
-(`0x405C3D`, `0x405C42`) were NOPs: someone had defeated the check, and any
-code passed. This project does not run cracks. `run_lift.py` puts the
-branches back (`je 0x405C4D`, `jne 0x405C4D`, the retry path; `UNCRACK`), so
-the recompiled game asks and checks as MicroProse shipped it. A wrong code is
-asked again, and the right one goes on to the menu. Both were checked.
-
-The page comes from the clock, so tests pin it: `DOS32_EPOCH=<unix seconds>`
-(new in pcrecomp's dos32) fixes the start date and time. With
-`DOS32_EPOCH=788918400` the game asks for page 37.
+Tests pin the clock anyway, so runs repeat: `DOS32_EPOCH=<unix seconds>` (new
+in pcrecomp's dos32) fixes the start date and time.
 
 ## 3. The Geoscape ran at the speed of the CPU
 

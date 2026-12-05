@@ -7,8 +7,6 @@ import run_lift
 rel = run_lift.PROGS[sys.argv[1]][0]
 le = run_lift.LEImage(run_lift.bound_le(open(os.path.join(os.path.dirname(run_lift.__file__), 'game', rel), 'rb').read()))
 img, base, objs, _ = le.build(run_lift.LOAD_BASE)
-if sys.argv[1] == 'geoscape':
-    run_lift.uncrack(img, base)
 a = int(sys.argv[2], 16)
 n = int(sys.argv[3]) if len(sys.argv) > 3 else 40
 for i in Cs(CS_ARCH_X86, CS_MODE_32).disasm(bytes(img)[a - base:], a, count=n):

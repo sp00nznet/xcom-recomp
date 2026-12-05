@@ -59,7 +59,7 @@ function Run($what, [string[]]$cmd) {
 
 if ($env:RECOMP_LAUNCHER -ne '1') { Clear-Host }
 Say "X-COM: UFO Defense: static recompilation setup" 'White'
-Say "You need your own copy of UFO: Enemy Unknown / X-COM: UFO Defense for DOS (v1, with UFOEXE\GEOSCAPE.EXE), its manual (the game asks for a code from it), and about 1 GB free."
+Say "You need X-COM: UFO Defense from Steam (its XCOM folder is the DOS game), and about 1 GB free."
 
 # ---------------------------------------------------------------- tools
 Step 1 "Checking the tools"
@@ -141,15 +141,39 @@ Step 2 "Copying the game into game\"
 if ((Test-Path 'game\UFOEXE\GEOSCAPE.EXE') -and (Test-Path 'game\UFO2EXE\TACTICAL.EXE') -and -not $Force) {
   Say "  Already there (skipping)."
 } else {
+  # Steam's install (app 7760) keeps the DOS game in its XCOM folder, beside DOSBox.
+  function Find-Steam {
+    $roots = @()
+    foreach ($k in 'HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam') {
+      try { $roots += (Get-ItemProperty $k -ErrorAction Stop).SteamPath } catch {}
+      try { $roots += (Get-ItemProperty $k -ErrorAction Stop).InstallPath } catch {}
+    }
+    foreach ($r in ($roots | Where-Object { $_ } | Select-Object -Unique)) {
+      $libs = @($r)
+      $vdf = Join-Path $r 'steamapps\libraryfolders.vdf'
+      if (Test-Path $vdf) {
+        $libs += (Select-String -Path $vdf -Pattern '"path"\s+"([^"]+)"' | ForEach-Object { $_.Matches[0].Groups[1].Value -replace '\\\\', '\' })
+      }
+      foreach ($l in ($libs | Select-Object -Unique)) {
+        $d = Join-Path $l 'steamapps\common\XCom UFO Defense'
+        if (Test-Path (Join-Path $d 'XCOM\UFOEXE\GEOSCAPE.EXE')) { return $d }
+      }
+    }
+    return ""
+  }
   $Game = $Game.Trim('"', ' ')
-  if (-not $Game -and $Yes) { Fail "No game folder given. Give the folder holding UFOEXE\ and UFO2EXE\ with -GameDir." }
+  if (-not $Game) {
+    $Game = Find-Steam
+    if ($Game) { Say "  Found it in your Steam library: $Game" }
+  }
+  if (-not $Game -and $Yes) { Fail "X-COM: UFO Defense was not found in Steam. Install it there, or give its folder with -GameDir." }
   while (-not $Game) {
-    $Game = (Read-Host "  Where is X-COM? The folder holding UFOEXE\ and UFO2EXE\").Trim('"', ' ')
+    $Game = (Read-Host "  Where is X-COM? Steam's XCom UFO Defense folder, or the folder holding UFOEXE\ and UFO2EXE\").Trim('"', ' ')
   }
   $geo = Get-ChildItem $Game -Recurse -Depth 2 -Filter 'GEOSCAPE.EXE' -ErrorAction SilentlyContinue |
          Where-Object { $_.Directory.Name -eq 'UFOEXE' -and (Test-Path (Join-Path $_.Directory.Parent.FullName 'UFO2EXE\TACTICAL.EXE')) } |
          Sort-Object { $_.FullName.Length } | Select-Object -First 1
-  if (-not $geo) { Fail "UFOEXE\GEOSCAPE.EXE and UFO2EXE\TACTICAL.EXE are not in $Game. They are in the DOS game's folder." }
+  if (-not $geo) { Fail "UFOEXE\GEOSCAPE.EXE and UFO2EXE\TACTICAL.EXE are not in $Game. Steam keeps them in XCom UFO Defense\XCOM." }
   $src = $geo.Directory.Parent.FullName
   Say "  Copying $src (about 10 MB)..."
   $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
@@ -182,6 +206,6 @@ $s.Save()
 if (-not (Test-Path $lnk)) { Fail "the shortcut was not made." }
 Say "  $lnk"
 Write-Host ""
-Say "Done. Double-click 'X-COM' in this folder to play. A new game asks for a code from the manual, as it always did. The Geoscape and a first Battlescape mission play, with sound (README, Status)." 'Green'
+Say "Done. Double-click 'X-COM' in this folder to play. The Geoscape and a first Battlescape mission play; no sound yet (README, Status)." 'Green'
 Pause-End
 exit 0
