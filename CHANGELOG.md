@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## [Unreleased]
+
+## [0.1.0] - 2026-12-04
+
+- `Setup.cmd` / `tools/setup.ps1`: checks and installs the tools (Python with pefile and
+  capstone, Git, pcrecomp, Visual Studio 2022 with clang-cl), copies your X-COM into `game\`,
+  lifts `GEOSCAPE.EXE` and `TACTICAL.EXE`, builds them and leaves an `X-COM` shortcut.
+  `setup.sh` (Windows only for now), `launcher/launcher.json` and the installer workflow (an
+  installer on every push to `main`, a release file on a `v*` tag).
 
 - Builds against pcrecomp main: the `xcom` branch landed as pcrecomp#205 (the
   pinned clock, keyboard-poll pacing, the CMOS clock), with #203 (DOS
@@ -18,8 +26,6 @@
   `--mute` (or `PCRECOMP_MUTE=1`) keeps the sound device closed, `--wav FILE` writes the mix,
   and `--nosound` takes the card off the bus; a headless run has no card unless `--wav` asks.
 - The mailbox's `peek ADDR N` (guest dwords), as Syndicate's.
-
-## v0.1.0 (2026-11-23)
 
 - `GEOSCAPE.EXE` and `TACTICAL.EXE` lifted, 0 errors, each in a host of its own.
 - The language screen, the manual check (restored where the copy had it

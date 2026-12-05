@@ -47,7 +47,37 @@ the game is in this repository or downloaded for you; everything is built on
 your machine from your copy. You also need the game's manual: it asks for a
 code from it at the start of a new game, as it always did.
 
-### Building
+### The installer
+
+1. Download `XCOM-Recomp-Installer-windows-x64.exe` from the
+   [latest release](https://github.com/sp00nznet/xcom-recomp/releases). It isn't
+   signed: if Windows SmartScreen asks, click **More info**, **Run anyway**.
+2. Choose the folder holding your copy's `UFOEXE\` and `UFO2EXE\` folders, then
+   **Build**. It downloads this repository and pcrecomp, installs Python, Git
+   and the Visual Studio Build Tools if they are missing, and runs the setup
+   script below with a progress bar.
+3. Click **Play**.
+
+It is [recomp-launcher](https://github.com/sp00nznet/recomp-launcher) with
+this repository's `launcher/launcher.json`; nothing of the game is in it.
+
+### The setup script
+
+1. Download this repository (the green **Code** button, then **Download ZIP**)
+   and unzip it somewhere with 1 GB free.
+2. Windows: double-click **`Setup.cmd`**. Linux and macOS: not yet
+   (`setup.sh` says so and stops).
+3. Play with the **`X-COM`** shortcut in that folder.
+
+The script checks for Python 3.10+ (with `pefile` and `capstone`), Git, the
+pcrecomp toolkit (cloned beside this folder) and Visual Studio 2022 with
+clang-cl, and asks before installing any of them (`-Yes` answers yes to every
+install). It asks where your copy is (`Setup.cmd -GameDir D:\UFO` skips the
+question), copies it into `game\`, lifts `GEOSCAPE.EXE` and `TACTICAL.EXE`
+and builds them as below. A rerun skips finished steps; if it stops, it says
+why in one sentence and the details are in `setup.log`.
+
+### Building by hand
 
 1. Install Python 3.10+ with `pefile`, `capstone` and `Pillow`, Visual Studio
    2022 with clang-cl, CMake and Ninja.
@@ -64,8 +94,6 @@ code from it at the start of a new game, as it always did.
 5. Play: `build\geoscape.exe`. The first run copies `game\` to `data\`; the
    game runs there, so saves and mission hand-off files never touch your copy.
 
-There is no `Setup.cmd` yet ([ROADMAP.md](ROADMAP.md)).
-
 ## Status
 
 **v0.1.0, early alpha: a new game to the Geoscape, and a Battlescape mission
@@ -76,7 +104,7 @@ in which soldiers move.** Both main programs lift with 0 errors.
 | Version recompiled | UFO: Enemy Unknown v1 (SHA-1s pinned in `run_lift.py`) |
 | Lift: `GEOSCAPE.EXE` | 2,038 functions, 0 errors |
 | Lift: `TACTICAL.EXE` | 1,807 functions, 0 errors |
-| Lift: `INTRO.EXE` | supported by `run_lift.py intro`, not yet run |
+| Lift: `INTRO.EXE` | `run_lift.py intro` builds `build\intro.exe`; the Geoscape doesn't run it first yet |
 | Language screen, manual check, main menu | ✅ |
 | New game: difficulty, base placement and naming | ✅ |
 | Geoscape: the globe, day and night, time at every speed, UFO detection, craft launches, saving and loading | ✅ |
@@ -84,7 +112,7 @@ in which soldiers move.** Both main programs lift with 0 errors.
 | Battlescape: the equip screen, the turn screen, the map, selecting and moving soldiers | ✅ |
 | Back to the Geoscape after a mission | untested |
 | Live mouse and keyboard in the window | ✅ (`tools/livecheck.py`) |
-| Sound and music | off: no sound card is emulated (no permissively licensed OPL emulator yet) |
+| Sound and music | ✅ the game's own Sound Blaster effects and AdLib music, on pcrecomp's emulated card (ymfm's OPL3) |
 | Linux, macOS | not yet |
 
 [docs/bringup.md](docs/bringup.md) is the log of each wall and its fix,
